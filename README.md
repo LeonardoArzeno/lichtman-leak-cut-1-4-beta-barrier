@@ -3,7 +3,8 @@
 **Author:** Leonardo Arzeno ([ORCID 0009-0006-0536-4673](https://orcid.org/0009-0006-0536-4673))  
 **Date:** December 25, 2026 (`v1.0.0`)  
 **MSC 2020:** `Primary 11N36, 11N05; Secondary 11N37, 11P32`  
-**Repository:** https://github.com/LeonardoArzeno/lichtman-leak-cut-1-4-beta-barrier
+**Repository:** https://github.com/LeonardoArzeno/lichtman-leak-cut-1-4-beta-barrier  
+**Zenodo DOI:** [10.5281/zenodo.25643589](https://doi.org/10.5281/zenodo.25643589) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25643589.svg)](https://doi.org/10.5281/zenodo.25643589)
 
 ## Overview
 
