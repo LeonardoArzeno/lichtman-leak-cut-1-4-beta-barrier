@@ -1,4 +1,4 @@
-# Expanding Lichtman's Twin-Prime Leak Cut from c < 1/6 to c < 1/4 via Graham–Selberg L^2 Bounds and the Structural β < 1/2 Barrier
+# Expanding the Twin-Prime Leak Cut from c < 1/6 to c < 1/4 via Graham–Selberg L^2-Interpolation and the Exact β < 1/2 Structural Barrier of Lichtman's Trace Expander
 
 **Author:** Leonardo Arzeno ([ORCID 0009-0006-0536-4673](https://orcid.org/0009-0006-0536-4673))  
 **Date:** December 25, 2026 (`v1.0.0`)  
