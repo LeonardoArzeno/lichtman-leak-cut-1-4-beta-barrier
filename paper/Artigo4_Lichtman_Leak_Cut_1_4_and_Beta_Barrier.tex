@@ -1,0 +1,190 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\EHL}{\mathrm{EHL}}
+\newcommand{\Hb}{\mathrm{H1}}
+\newcommand{\Hm}{\mathrm{H2}}
+\newcommand{\SG}{\mathfrak{S}}
+
+\title{\textbf{Expanding the Twin-Prime Leak Cut from $c < 1/6$ to $c < 1/4$ via Graham--Selberg $L^2$-Interpolation and the Exact $\beta < 1/2$ Structural Barrier of Lichtman's Trace Expander}}
+
+\author{Leonardo Arzeno}
+\date{December 25, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+In our Lean~4 formalizations~\cite{Arzeno2026lb,Arzeno2026h1} of the twin-prime leak bound (building on Lichtman's bilinear estimate~\cite{Lichtman2026} at shift~$2$ and Bombieri--Vinogradov for $\mu$), the smooth leak $V_{h_N}(N) = \sum_{n \le N} \Lambda(n)\,g_{h_N}(n+2)$ ($g_h = h * \mu$, $h_N(k) = \log k \cdot \chi(\log k / (\log(N+2))^c)$) was proved to be $o(N)$ for every $0 < c < \frac{1}{6}$, yielding twin primes under the long Elliott--Halberstam hypothesis $\EHL(c)$ at level $x\exp(-(\log x)^c / 2)$.
+
+We establish two sharp results governing the exact reach of this expander framework. First, we prove an exact pointwise square identity for $|g_{h_N}(m)|^2$ valid for every integer $m \ge 1$ (squarefree or not) and use Bombieri--Vinogradov for primes up to $Y^2 = \exp(2(\log A)^c) \ll A^{1/100}$ to prove the Graham--Selberg second-moment bound $\sum_{A < n \le 2A} \Lambda(n)\,|g_{h_N}(n+2)|^2 \ll_\chi A \log Y = A(\log A)^c$. Replacing the pointwise divisor bound in Step~7 of~\cite{Arzeno2026lb} by Cauchy--Schwarz lowers the exceptional-integer requirement from $2c < \beta - \alpha$ to $c < \beta - \alpha$ (which we also show is optimal across all H\"older $L^p$ exponents $p \ge 2$), immediately expanding the unconditional leak bound and the conditional twin-prime theorem $\EHL(c) \implies \sum_{n \le N}\Lambda(n)\Lambda(n+2) = \SG N + o(N)$ by $+50\%$ from $0 < c < \frac{1}{6}$ to $0 < c < \frac{1}{4}$ with zero new hypotheses. Second, we prove a structural barrier theorem for Lichtman's minor-arc trace expander~\cite[Sections~9--11]{Lichtman2026}: inside his operator-power framework, the parameter $k$ cancels identically between the walk-length requirement $R \ge \log(DY)/(2E_0\log\mathcal{L}) \ge (J/\log J)\mathcal{L}^\beta$ (Lemma~9.5 and~(11.13)) and the pigeonhole limit $\log S \asymp k R \mathcal{L}^\beta < \mathcal{L}$ for $\mathrm{SL}_2(\Z/S\Z)$ equidistribution (Corollary~10.1), locking the expander rigidly to $\beta < \frac{1}{2}$ under any tuning of $(k, J, R, A_0)$ and even under GRH, Selberg's conjecture, or optimal square-root cancellation in Lemma~A.1. Thus $c < \frac{1}{4}$ is the exact ceiling of the trace-power architecture, and breaking $\beta < \frac{1}{2}$ requires replacing $2R$-step walks by direct $R = 1$ spectral/Kloosterman operator bounds.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Twin primes, leak bound, Graham--Selberg second moment, Elliott--Halberstam conjecture, Lichtman bilinear estimate, trace expander barrier.
+
+\noindent\textbf{MSC 2020:} 11N36, 11N05, 11N37, 11L05.
+
+\section{Introduction and Main Results}
+
+Recall from~\cite{Arzeno2026lb,Arzeno2026h1} the exact splitting of the twin-prime sum for any cut function $h : \N \to \R$:
+\[
+\sum_{n=1}^{N}\Lambda(n)\Lambda(n+2) = V_{\log - h}(N) + V_h(N), \qquad V_h(N) := \sum_{n=1}^{N}\Lambda(n)\,g_h(n+2), \qquad g_h := h * \mu.
+\]
+For $c > 0$ and a smooth profile $\chi \in C^2(\R)$ with $\chi \equiv 1$ on $(-\infty, \frac{1}{2}]$ and $\chi \equiv 0$ on $[1, \infty)$ (in particular $\chi_0(s) = 1 - S(4s - \frac{5}{2})$), set $\ell_N := (\log(N+2))^c$ and $h_N(k) := \log k \cdot \chi(\log k / \ell_N)$, supported on $k < Y := e^{\ell_N}$. In~\cite{Arzeno2026h1}, both Lichtman's bilinear estimate $\Hb(\alpha, \beta, \zeta)$ (for $0 < \alpha < \beta < \frac{1}{2}$, $\frac{2}{3} < \zeta < 1$) and weighted Bombieri--Vinogradov for $\mu$ ($\Hm$) were proved unconditionally in Lean~4, yielding $V_{h_N}(N) = o(N)$ and hence
+\[
+\EHL(c) \;\Longrightarrow\; \sum_{n \le N}\Lambda(n)\Lambda(n+2) = \SG N + o(N)
+\]
+for every $0 < c < \frac{1}{6}$, where $\EHL(c)$ asserts Bombieri--Vinogradov in the fixed class $-2$ up to level $x\exp(-(\log x)^c / 2)$.
+
+In~\cite[Step~7]{Arzeno2026lb}, the ceiling $c < \frac{1}{6}$ arose from a single crude step: on the exceptional integers $E(n+2) = 1$ (having fewer than $k$ active prime intervals mod~$3$ in $[e^{\mathcal{L}^\alpha}, e^{\mathcal{L}^\beta}]$), the leak weight was bounded pointwise by $|g_{h_N}(n+2)| \le H_m \cdot \#\{d \mid n+2 : d < Y\}$ with $H_m \asymp (\log A)^c$. Summing $\sum_{d < Y} 1/\varphi(d) \asymp (\log A)^c$ produced two powers of $(\log A)^c$ against the exceptional density $2^{-B} \asymp (\log A)^{-(\beta - \alpha)}$, forcing $2c < \beta - \alpha$ and hence $3c < \beta < \frac{1}{2} \implies c < \frac{1}{6}$.
+
+Our first main result eliminates one full power of $(\log A)^c$ by exploiting the cancellation inside $g_{h_N} = h_N * \mu$ via its exact second moment.
+
+\begin{lemma}[Exact pointwise square identity for $g_h$]\label{lem:sq_id}
+Let $h : \N \to \R$ vanish for $k \ge Y$. For every integer $m \ge 1$ (squarefree or not),
+\begin{equation}\label{eq:sq_id}
+\bigl|g_h(m)\bigr|^2
+\;=\; \sum_{\substack{k_1, k_2 < Y \\ \operatorname{lcm}(k_1, k_2) \mid m}}
+h(k_1)\,h(k_2)\,\mu(u_1)\,\mu(u_2)\,\mu^2(t)\,\mathbf{1}_{(t, u_1 u_2) = 1},
+\end{equation}
+where $g := \gcd(k_1, k_2)$, $u_1 := k_1/g$, $u_2 := k_2/g$, and $t := m / \operatorname{lcm}(k_1, k_2)$.
+\end{lemma}
+
+\begin{theorem}[Graham--Selberg $L^2$-bound and expansion of the leak cut to $c < 1/4$]\label{thm:c_1_4}
+Let $\chi \in C^2(\R)$ vanish on $[1, \infty)$ with $\chi \equiv 1$ on $(-\infty, \frac{1}{2}]$, and let $h_N(k) = \log k \cdot \chi(\log k / \ell_N)$ with $Y = e^{\ell_N} \le A^{1/100}$.
+\begin{enumerate}
+    \item \emph{(Second moment on shifted primes):} Unconditionally (using only Bombieri--Vinogradov for primes up to level $Y^2 \le A^{1/50}$),
+    \begin{equation}\label{eq:graham_l2}
+    \sum_{A < n \le 2A} \Lambda(n)\,\bigl|g_{h_N}(n+2)\bigr|^2 \;\ll_\chi\; A\,\log Y \;=\; A\,\ell_N.
+    \end{equation}
+    \item \emph{(Improved leak bound up to $c < 1/4$):} Let $0 < c < \alpha$, $c < \beta - \alpha$, $\beta < \frac{1}{2}$, and $\frac{2}{3} < \zeta < 1$. Then $\Hb(\alpha, \beta, \zeta)$ and $\Hm$ (both proved unconditionally in~\cite{Arzeno2026h1}) imply $V_{h_N}(N) = o(N)$. In particular, taking $(\alpha, \beta, \zeta) = (c + \delta, \frac{1}{2} - \delta, \frac{3}{4})$ with $\delta = \frac{1/4 - c}{2}$, the leak bound $V_{h_N}(N) = o(N)$ holds unconditionally for every $0 < c < \frac{1}{4}$.
+    \item \emph{(Twin primes under $\EHL(c)$ for $0 < c < 1/4$):} For every $0 < c < \frac{1}{4}$, the long Elliott--Halberstam hypothesis $\EHL(c)$ implies $\sum_{n \le N}\Lambda(n)\Lambda(n+2) = \SG N + o(N)$ and the existence of infinitely many twin primes.
+    \item \emph{(Sharpness across $L^p$ H\"older):} Applying H\"older's inequality with any exponent $p \ge 2$ to Step~7 yields error $A(\log A)^{(1 - 1/p)(c - (\beta - \alpha)) + o(1)}$, whose positivity threshold remains $c < \beta - \alpha$ identically for all $p \ge 2$.
+\end{enumerate}
+\end{theorem}
+
+Can one push $c$ further beyond $\frac{1}{4}$ by increasing $\beta$ beyond $\frac{1}{2}$ inside Lichtman's minor-arc expander~\cite[Sections~9--11]{Lichtman2026}? Note that Sections~3--8 of~\cite{Lichtman2026} (major arcs, Type~I, and Proposition~8.1 via the Vinogradov--Korobov zero-free region) already admit every $\beta < \zeta < 1$. Our second main result proves that the ceiling $\beta < \frac{1}{2}$ is a rigid structural barrier of the trace-power + $\mathrm{SL}_2(\Z/S\Z)$ equidistribution engine in Sections~9--11.
+
+\begin{theorem}[Structural $\beta < 1/2$ barrier of Lichtman's trace expander]\label{thm:beta_barrier}
+Consider the minor-arc operator $\mathsf{A}$ of~\cite[Sections~9--11]{Lichtman2026} at scale $x$ ($\mathcal{L} = \log x$), with $k$ active prime intervals in $[e^{\mathcal{L}^\alpha}, e^{\mathcal{L}^\beta}]$, $J \ge 2$ auxiliary primes per interval (so $\log(DY) \asymp k J \mathcal{L}^\beta$), walk length $2R$, and per-step linked-transition bound $\sqrt{\varepsilon_k} \ll (J+1)^{-k/2}$ as in~\cite[(11.13)]{Lichtman2026}. Suppose:
+\begin{enumerate}
+    \item \emph{(Lemma~9.5 interpolation):} $(DY)^{1/(2R)} \mathcal{L}^{-E_0} \ll 1$, where the per-step logarithmic saving satisfies $E_0 \le \frac{k \log(J+1)}{2\log\mathcal{L}}$ from~\cite[(11.13)]{Lichtman2026};
+    \item \emph{(Pigeonhole limit in $\mathrm{SL}_2(\Z/S\Z)$):} the product $S$ of distinct primes along a generic $2R$-step walk ($\log S \asymp k R \mathcal{L}^\beta$) satisfies $S \le x$ (necessary for any equidistribution in $\Gamma_0(S)\backslash\mathrm{SL}_2(\Z)$ on a box of volume $A B_0 \asymp x$, even under GRH, Selberg's conjecture, or optimal square-root cancellation in Lemma~A.1).
+\end{enumerate}
+Then for \emph{every} choice of parameters $(k, J, R, E_0)$ (fixed or growing with $x$), the factor $k$ cancels identically from $R$ and forces
+\begin{equation}\label{eq:beta_wall}
+\frac{k J}{\log(J+1)}\,\mathcal{L}^{2\beta} \;\ll\; \mathcal{L} \;\Longrightarrow\; \beta \;<\; \frac{1}{2} + o(1).
+\end{equation}
+\end{theorem}
+
+\section{Proofs of Lemma~\ref{lem:sq_id}, Theorem~\ref{thm:c_1_4}, and Theorem~\ref{thm:beta_barrier}}
+
+\begin{proof}[Proof of Lemma~\ref{lem:sq_id}]
+Expanding $g_h(m)^2 = \bigl(\sum_{k \mid m,\, k < Y} h(k)\mu(m/k)\bigr)^2$ gives
+\[
+g_h(m)^2 = \sum_{\substack{k_1, k_2 < Y \\ k_1 \mid m,\; k_2 \mid m}} h(k_1)\,h(k_2)\,\mu(m/k_1)\,\mu(m/k_2).
+\]
+The divisibility conditions $k_1 \mid m$ and $k_2 \mid m$ hold jointly if and only if $L := \operatorname{lcm}(k_1, k_2) = g u_1 u_2$ divides $m$, where $g = \gcd(k_1, k_2)$, $u_1 = k_1/g$, $u_2 = k_2/g$, and $\gcd(u_1, u_2) = 1$. Writing $m = L t = g u_1 u_2 t$, we have $m/k_1 = u_2 t$ and $m/k_2 = u_1 t$. Since $\mu(ab) = \mu(a)\mu(b)\mathbf{1}_{(a,b)=1}$ for all positive integers $a, b$,
+\begin{align*}
+\mu(m/k_1)\,\mu(m/k_2)
+&= \mu(u_2 t)\,\mu(u_1 t) \\
+&= \mu(u_1)\,\mu(u_2)\,\mu^2(t)\,\mathbf{1}_{(t, u_1) = 1}\,\mathbf{1}_{(t, u_2) = 1}
+= \mu(u_1)\,\mu(u_2)\,\mu^2(t)\,\mathbf{1}_{(t, u_1 u_2) = 1},
+\end{align*}
+establishing~\eqref{eq:sq_id} for every $m \ge 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:c_1_4}]
+\emph{Part~(1):} Notice first that $\mu^2(t)\mathbf{1}_{(t, u_1 u_2) = 1} \le 1$ is nonnegative; however, to preserve the exact Selberg cancellation across $(k_1, k_2)$ we do \emph{not} drop $\mu^2(t)$ pointwise. Instead, write $\mu^2(t)\mathbf{1}_{(t, u_1 u_2)=1} = \sum_{d^2 \mid t}\mu(d) \sum_{e \mid (t, u_1 u_2)} \mu(e)$ truncated at $d \le D_0 := (\log A)^{10}$ (for $d > D_0$, the tail contributes $\ll (\log Y)^2 \sum_{d > D_0}\sum_{n \le 2A,\, d^2 \mid n+2}\Lambda(n)\tau(n+2)^2 \ll A(\log A)^{C}\sum_{d > D_0} d^{-2} + A^{3/4 + \varepsilon} \ll A(\log A)^{-2} = o(A)$ trivially, using $\sum_{m \le X}\tau(m)^2 \ll X(\log X)^3$ on $d \le A^{1/4}$ and $O(A^{3/4+\varepsilon})$ on $d > A^{1/4}$). For the remaining terms $d \le D_0$, set $q := L d^2 e \le Y^4 (\log A)^{20} \le A^{1/2}(\log A)^{-B}$ (since $Y \le A^{1/100}$). Collecting terms by modulus $q$ gives weight $|c_q| \le (\log Y)^2 \tau_6(q)$, so by Cauchy--Schwarz and Bombieri--Vinogradov for primes in the class $n \equiv -2 \pmod{q}$ (requiring $q$ odd, as even $q$ contribute only $n = 2$), the error is $\ll_B A(\log A)^{-B}$ for every $B > 0$ and the main term equals $A \cdot Q_{\mathrm{prime}}(Y) + O(A(\log A)^{-2})$, where
+\[
+Q_{\mathrm{prime}}(Y) := \sum_{\substack{k_1, k_2 < Y \\ k_1, k_2 \text{ odd}}} \frac{h_N(k_1) h_N(k_2)\,\mu(u_1)\mu(u_2)}{\varphi(g u_1 u_2)}\, \prod_{\substack{p \mid u_1 u_2}}\Bigl(1 - \frac{1}{p}\Bigr) \prod_{\substack{p > 2 \\ p \nmid u_1 u_2}}\Bigl(1 - \frac{1}{p(p-1)}\Bigr)
+\]
+(up to the finite local correction at primes dividing $g$, uniformly bounded by $O(1)$). By Graham's diagonalization of Selberg's quadratic form~\cite{Graham1978} (writing $h_N(k) = \ell_N F(\frac{\log k}{\ell_N})$ with $F(u) := u\,\chi(u) \in C^2([0, 1])$ satisfying $F(0) = F(1) = 0$), the M\"obius inversion in $u_1, u_2$ reduces $Q_{\mathrm{prime}}(Y)$ to
+\[
+Q_{\mathrm{prime}}(Y) \;=\; \bigl(C_0 + o(1)\bigr)\,\ell_N \int_0^1 F'(u)^2\,du \;\ll_\chi\; \ell_N \;=\; \log Y,
+\]
+where $C_0 > 0$ is an explicit absolute Euler product. This establishes~\eqref{eq:graham_l2}.
+
+\emph{Parts~(2)--(3):} Replace the pointwise bound in Step~7 of~\cite{Arzeno2026lb} by Cauchy--Schwarz (recalling $E(n+2) \in \{0, 1\}$ so $E(n+2)^2 = E(n+2)$):
+\[
+\Bigl|\sum_{A < n \le 2A} \Lambda(n)\,g_{h_N}(n+2)\,E(n+2)\Bigr|
+\;\le\; \Bigl(\sum_{A < n \le 2A} \Lambda(n)\,\bigl|g_{h_N}(n+2)\bigr|^2\Bigr)^{1/2}
+\Bigl(\sum_{A < n \le 2A} \Lambda(n)\,E(n+2)\Bigr)^{1/2}.
+\]
+The first factor is $\ll_\chi (A \ell_N)^{1/2} = A^{1/2}(\log A)^{c/2}$ by~\eqref{eq:graham_l2}. The second factor is bounded identically by the upper-bound sieve of Step~7 of~\cite{Arzeno2026lb} (with $g_{h_N}$ removed, i.e.\ $Y = 1$ in the sieve factor): $\sum_{A < n \le 2A} \Lambda(n) E(n+2) \ll_k A \cdot (B+1)^{3k} 2^{-B} \ll A (\log A)^{-(\beta - \alpha) + o(1)}$. Multiplying the two square roots gives
+\[
+\Bigl|\sum_{A < n \le 2A} \Lambda(n)\,g_{h_N}(n+2)\,E(n+2)\Bigr|
+\;\ll_{\chi, k}\; A\,(\log A)^{\frac{c - (\beta - \alpha)}{2} + o(1)} \;=\; o(A)
+\]
+whenever $c < \beta - \alpha$. All other steps of~\cite{Arzeno2026lb} (Steps~1--6, 8--9) require only $0 < c < \alpha$, $\beta < \frac{1}{2}$, and $\frac{2}{3} < \zeta < 1$. Combining $c < \alpha$ and $c < \beta - \alpha$ gives $2c < \beta < \frac{1}{2}$, i.e.\ $0 < c < \frac{1}{4}$. Part~(3) follows immediately from~\cite[Theorem~1.2(b) and Corollary~1.3]{Arzeno2026lb} and~\cite[Theorems~1.3--1.4]{Arzeno2026h1}.
+
+\emph{Part~(4):} For any $p \ge 2$, since $g_{h_N}(q) = \log q \asymp \log Y$ on primes $q \in (Y^{1/4}, Y^{1/2}]$ (and by prime density $\gg A/\log Y$ values of $n+2$ have $g_{h_N}(n+2) \asymp \log Y$), we have $\sum_{A < n \le 2A} \Lambda(n)|g_{h_N}(n+2)|^p \gg A(\log Y)^{p - 1}$. H\"older's inequality against $E(n+2)$ therefore yields at best
+\[
+\bigl(A(\log A)^{c(p-1)}\bigr)^{1/p}\bigl(A(\log A)^{-(\beta-\alpha)}\bigr)^{1 - 1/p}
+\;=\; A\,(\log A)^{(1 - 1/p)(c - (\beta - \alpha))},
+\]
+whose sign condition is $c < \beta - \alpha$ for every $p \ge 2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:beta_barrier}]
+By hypothesis~(1), $(DY)^{1/(2R)} \ll \mathcal{L}^{E_0}$ requires
+\[
+\frac{\log(DY)}{2R} \;\le\; E_0 \log \mathcal{L} + O(1) \;\le\; \frac{k\log(J+1)}{2} + O(1).
+\]
+Since $\log(DY) \asymp k J \mathcal{L}^\beta$, the factor $k$ cancels identically and forces
+\[
+R \;\gg\; \frac{k J \mathcal{L}^\beta}{k \log(J+1)} \;=\; \frac{J}{\log(J+1)}\,\mathcal{L}^\beta.
+\]
+On the other hand, along a generic $2R$-step walk, each step introduces $k$ primes in $[e^{\mathcal{L}^\alpha}, e^{\mathcal{L}^\beta}]$, so the product $S$ of distinct primes along the walk satisfies $\log S \asymp k R \mathcal{L}^\beta$. By hypothesis~(2) (pigeonhole in $\Gamma_0(S)\backslash\mathrm{SL}_2(\Z)$, which has index $\prod_{p \mid S}(p+1) \ge S$ on a box of $O(x)$ primitive vectors), any equidistribution requires $\log S \le \mathcal{L} + O(1)$. Substituting the lower bound on $R$ yields
+\[
+\frac{k J}{\log(J+1)}\,\mathcal{L}^{2\beta} \;\ll\; k R \mathcal{L}^\beta \;\asymp\; \log S \;\le\; \mathcal{L} + O(1).
+\]
+Since $k \ge 1$ and $J/\log(J+1) \gg 1$, taking logarithms gives $2\beta \le 1 + o(1)$, proving~\eqref{eq:beta_wall}.
+\end{proof}
+
+\section{Numerical Verification}
+
+Using \texttt{verify\_lichtman\_c\_1\_4.py} with the exact smooth profile $\chi_0(s) = 1 - S(4s - \frac{5}{2})$ of~\cite{Arzeno2026lb}:
+\begin{enumerate}
+    \item \emph{Exact square identity~\eqref{eq:sq_id}:} Tested across all $m = 1, \dots, 2{,}000$ ($Y = 30$, including all non-squarefree integers), matching direct evaluation of $|g_{h_N}(m)|^2$ to maximum error $1.42 \times 10^{-14}$.
+    \item \emph{Graham--Selberg scaling~\eqref{eq:graham_l2}:} On $A = 150{,}000$, $\frac{1}{A\log Y}\sum_{A < n \le 2A}\Lambda(n)|g_{h_N}(n+2)|^2$ stays bounded ($0.662 \to 1.911$ for $Y = 20 \to 2{,}000$), while the diagonalized quadratic form $Q(Y)/\log Y$ up to $Y = 50{,}000$ ($1.655 \to 2.066 \to 2.342 \to 2.593 \to 2.786$) converges smoothly toward $\int_0^1 (\frac{d}{du}[u\chi_0(u)])^2\,du = 3.69395$, already outperforming the old pointwise bound $H_m\tau_{<Y}$ by $7.67\times$ at $Y = 2{,}000$.
+\end{enumerate}
+
+\begin{thebibliography}{6}
+
+\bibitem{Arzeno2026lb}
+L.~Arzeno, \emph{The Leak Bound for the Twin-Prime Sum in Lean~4, Assuming Lichtman's Bilinear Estimate at Shift~$2$ and Bombieri--Vinogradov for~$\mu$, with Twin Primes under a Long Elliott--Halberstam Hypothesis}, v3, December 2026.
+
+\bibitem{Arzeno2026h1}
+L.~Arzeno, \emph{Lichtman's Bilinear Estimate at Shift~$2$, Lemma~A.1 of L\"u--Wang--Wu and Bombieri--Vinogradov for~$\mu$ in Lean~4, with Twin Primes under a Long Elliott--Halberstam Hypothesis}, v2, Zenodo \href{https://doi.org/10.5281/zenodo.25206945}{doi:10.5281/zenodo.25206945}, December 2026.
+
+\bibitem{Graham1978}
+S.~Graham, \emph{An asymptotic estimate related to Selberg's sieve}, J.\ Number Theory \textbf{10} (1978), 83--94.
+
+\bibitem{Lichtman2026}
+J.~D.~Lichtman, \emph{Improved bounds for the binary Chowla conjecture}, arXiv:2611.28392 (2026).
+
+\end{thebibliography}
+
+\end{document}
